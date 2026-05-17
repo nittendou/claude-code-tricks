@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>32 Claude Code Tricks</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222536;
+      --border: #2e3148;
+      --text: #e2e4f0;
+      --muted: #8b8fa8;
+      --beginner: #22c55e;
+      --beginner-dim: #14532d;
+      --beginner-bg: #0d2d1a;
+      --intermediate: #f59e0b;
+      --intermediate-dim: #78350f;
+      --intermediate-bg: #2d1f0a;
+      --pro: #a855f7;
+      --pro-dim: #4c1d95;
+      --pro-bg: #1f0d2d;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 48px 24px 32px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #12162a 0%, var(--bg) 100%);
+    }
+
+    header .label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #7c3aed, #a855f7, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat .num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat .desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stat.b .num { color: var(--beginner); }
+    .stat.i .num { color: var(--intermediate); }
+    .stat.p .num { color: var(--pro); }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab:hover { border-color: var(--muted); color: var(--text); }
+
+    .tab.active-all   { background: var(--surface2); border-color: #7c3aed; color: var(--text); }
+    .tab.active-b     { background: var(--beginner-bg); border-color: var(--beginner); color: var(--beginner); }
+    .tab.active-i     { background: var(--intermediate-bg); border-color: var(--intermediate); color: var(--intermediate); }
+    .tab.active-p     { background: var(--pro-bg); border-color: var(--pro); color: var(--pro); }
+
+    .search-wrap {
+      max-width: 520px;
+      margin: 0 auto 24px;
+      padding: 0 24px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-wrap input:focus { border-color: #7c3aed; }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 32px 0 16px;
+    }
+
+    .section-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-b { background: var(--beginner-bg); color: var(--beginner); border: 1px solid var(--beginner-dim); }
+    .badge-i { background: var(--intermediate-bg); color: var(--intermediate); border: 1px solid var(--intermediate-dim); }
+    .badge-p { background: var(--pro-bg); color: var(--pro); border: 1px solid var(--pro-dim); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .card:hover { transform: translateY(-2px); }
+
+    .card.level-b:hover { border-color: var(--beginner); box-shadow: 0 4px 20px rgba(34,197,94,0.1); }
+    .card.level-i:hover { border-color: var(--intermediate); box-shadow: 0 4px 20px rgba(245,158,11,0.1); }
+    .card.level-p:hover { border-color: var(--pro); box-shadow: 0 4px 20px rgba(168,85,247,0.1); }
+
+    .card.done { opacity: 0.5; }
+    .card.done .card-title { text-decoration: line-through; }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hack-num {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .hack-num.b { background: var(--beginner-bg); color: var(--beginner); }
+    .hack-num.i { background: var(--intermediate-bg); color: var(--intermediate); }
+    .hack-num.p { background: var(--pro-bg); color: var(--pro); }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .card.done .check-btn {
+      background: var(--beginner);
+      border-color: var(--beginner);
+      color: #fff;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .card-cmd {
+      display: inline-block;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      color: #7dd3fc;
+    }
+
+    .card.expanded .card-desc { display: block; }
+
+    .expand-icon {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      font-size: 12px;
+      color: var(--border);
+    }
+
+    .card.expanded .expand-icon { transform: rotate(180deg); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 0;
+      font-size: 15px;
+    }
+
+    .progress-bar-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 8px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--surface2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #22c55e, #a855f7);
+      transition: width 0.4s ease;
+    }
+
+    .section-hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="label">Claude Code</div>
+  <h1>32 Tricks to Level Up</h1>
+  <p>From beginner to power user — practical hacks for faster, smarter AI-assisted coding.</p>
+  <div class="stats">
+    <div class="stat b"><div class="num">10</div><div class="desc">Beginner</div></div>
+    <div class="stat i"><div class="num">12</div><div class="desc">Intermediate</div></div>
+    <div class="stat p"><div class="num">10</div><div class="desc">Pro</div></div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active-all" data-level="all">All Hacks</button>
+  <button class="tab" data-level="beginner">Beginner</button>
+  <button class="tab" data-level="intermediate">Intermediate</button>
+  <button class="tab" data-level="pro">Pro</button>
+</nav>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Search hacks…" />
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-info">
+    <span id="progress-label">0 / 32 completed</span>
+    <span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<main>
+
+  <!-- BEGINNER -->
+  <div class="section" id="section-beginner">
+    <div class="section-header">
+      <h2>Beginner Hacks</h2>
+      <span class="badge badge-b">1 – 10</span>
+    </div>
+    <div class="grid" id="grid-beginner"></div>
+  </div>
+
+  <!-- INTERMEDIATE -->
+  <div class="section" id="section-intermediate">
+    <div class="section-header">
+      <h2>Intermediate Hacks</h2>
+      <span class="badge badge-i">11 – 22</span>
+    </div>
+    <div class="grid" id="grid-intermediate"></div>
+  </div>
+
+  <!-- PRO -->
+  <div class="section" id="section-pro">
+    <div class="section-header">
+      <h2>Pro Hacks</h2>
+      <span class="badge badge-p">23 – 32</span>
+    </div>
+    <div class="grid" id="grid-pro"></div>
+  </div>
+
+  <div class="empty" id="empty" style="display:none">No hacks match your search.</div>
+
+</main>
+
+<script>
+const hacks = [
+  // BEGINNER
+  {
+    num: 1, level: "beginner",
+    title: "Run /init on Every Project",
+    cmd: "/init",
+    desc: "Open any project and type <code class=\"card-cmd\">/init</code>. Claude scans your entire codebase — folders, files, architecture — and generates a <code class=\"card-cmd\">CLAUDE.md</code> cheat sheet. Instead of re-explaining your project each session, Claude auto-contextualises everything. For new projects, describe your goal and tech stack, and have Claude draft it for you."
+  },
+  {
+    num: 2, level: "beginner",
+    title: "Set Up a Status Line",
+    cmd: "/statusline",
+    desc: "Type <code class=\"card-cmd\">/statusline</code> and tell Claude what to show — model, context %, cost, whatever. It generates a mini dashboard that sits at the bottom of your terminal so you always know how much context you have left and can avoid context rot."
+  },
+  {
+    num: 3, level: "beginner",
+    title: "Use Voice Input",
+    cmd: "/voice",
+    desc: "Claude Code ships with a native <code class=\"card-cmd\">/voice</code> command — talk to your terminal and have it code for you. Alternatively, use a system-wide dictation app so you can voice-dictate anywhere, in any app."
+  },
+  {
+    num: 4, level: "beginner",
+    title: "Keep Your Context Small",
+    desc: "Only give Claude what it needs for the current task. Break big problems into small, focused steps. The less noise in the context window, the better Claude performs. This sounds obvious, but most people ignore it."
+  },
+  {
+    num: 5, level: "beginner",
+    title: "Use /context to Find Token Bloat",
+    cmd: "/context",
+    desc: "Type <code class=\"card-cmd\">/context</code> to see exactly what's eating your tokens — system prompts, file contents, MCP servers — broken down into percentages. Diagnose bloat and restructure before it degrades performance."
+  },
+  {
+    num: 6, level: "beginner",
+    title: "Compact at 60% and Clear Between Tasks",
+    cmd: "/compact",
+    desc: "When context hits ~60%, type <code class=\"card-cmd\">/compact</code> to compress conversation history. You can even tell it what to keep: <em>\"compact, but keep all API integration decisions.\"</em> Switching tasks entirely? Use <code class=\"card-cmd\">/clear</code> to wipe the slate — your CLAUDE.md and files stay intact."
+  },
+  {
+    num: 7, level: "beginner",
+    title: "Always Start in Plan Mode",
+    desc: "Hit <code class=\"card-cmd\">Shift+Tab</code> to cycle into plan mode before any task. Claude can read and research but won't change files. It outlines steps, asks clarifying questions, and maps the approach. Once you approve, switch out and say execute. This alone dramatically reduces correction cycles."
+  },
+  {
+    num: 8, level: "beginner",
+    title: "Treat Claude Like a Junior Developer",
+    desc: "Don't just issue commands like <em>\"write a function that does X.\"</em> Give it problems: <em>\"How should we handle growth tracking?\"</em> Let it think through the approach, then ask it to explain its assumptions. Reasoning through problems first consistently produces better outputs."
+  },
+  {
+    num: 9, level: "beginner",
+    title: "Make Claude Ask You Questions",
+    desc: "Prompt Claude to ask questions until it's 95% confident it understands what you need. You can say: <em>\"Keep asking me questions until you're 95% confident about what to build.\"</em> This alignment upfront eliminates multiple rounds of revision later."
+  },
+  {
+    num: 10, level: "beginner",
+    title: "Build Self-Checking into To-Do Lists",
+    desc: "When Claude creates a to-do list, add verification steps right after each build step — take a screenshot, open DevTools, check for errors. Bake quality checks into the execution plan so Claude validates its own work before handing it back. Add: <em>\"Don't move on until you're 95% confident this step is done correctly.\"</em>"
+  },
+
+  // INTERMEDIATE
+  {
+    num: 11, level: "intermediate",
+    title: "Deploy Sub-Agents for Parallel Work",
+    desc: "Tell Claude to use sub-agents when working on complex problems. Each sub-agent gets its own isolated context window, can run its own model, and works in parallel — one researching, one writing tests, one exploring approaches. They report findings back to the main thread. It's like having a team instead of one developer."
+  },
+  {
+    num: 12, level: "intermediate",
+    title: "Build Custom Skills",
+    cmd: ".claude/skills/",
+    desc: "Create reusable prompt files in <code class=\"card-cmd\">.claude/skills/</code>. For example, <code class=\"card-cmd\">codereview.md</code> or <code class=\"card-cmd\">techdebt.md</code> — each one defines an exact workflow. Invoke with a slash command and it runs consistently every time. Commit them to GitHub so your whole team can use them too."
+  },
+  {
+    num: 13, level: "intermediate",
+    title: "Use Haiku for Sub-Agents",
+    desc: "When spinning up sub-agents for simple or high-volume tasks — scraping articles, reading thousands of tokens, summarising — set them to Haiku. It's far cheaper and still gets the job done. Keep your main thread on Opus. This keeps costs low without sacrificing quality where it matters."
+  },
+  {
+    num: 14, level: "intermediate",
+    title: "Constantly Refresh Your CLAUDE.md",
+    cmd: "CLAUDE.md",
+    desc: "After every session, log new patterns, gotchas, and conventions discovered. Next time you start up, Claude already knows all of it. This prevents repeat mistakes and makes Claude smarter about your project over time. But keep it lean — 150–200 lines max. It's loaded into every conversation and eats context."
+  },
+  {
+    num: 15, level: "intermediate",
+    title: "Have CLAUDE.md Route to Other Files",
+    cmd: "CLAUDE.md",
+    desc: "Instead of stuffing everything into CLAUDE.md, keep it lean and link out to separate files for style guides, business context, or reference docs. Claude knows where to look when it needs detail, but doesn't waste tokens on information it doesn't always need."
+  },
+  {
+    num: 16, level: "intermediate",
+    title: "Exit Early and Re-Ask",
+    desc: "If you notice Claude going down the wrong path, don't wait for it to finish. Hit <code class=\"card-cmd\">Esc</code>, correct course, and re-prompt. Every token spent going the wrong direction is wasted context. Steer tight and steer early."
+  },
+  {
+    num: 17, level: "intermediate",
+    title: "Challenge Outputs Aggressively",
+    desc: "If Claude gives you something that's just okay, push back: <em>\"Scrap that. Do a more elegant version.\"</em> or <em>\"Not good enough — try a completely different approach.\"</em> Claude often gives dramatically better output on the second try. Once it improves, tell it to update CLAUDE.md or the relevant skill so it doesn't repeat the mistake."
+  },
+  {
+    num: 18, level: "intermediate",
+    title: "Use /rewind for Quick Undos",
+    cmd: "/rewind",
+    desc: "Made a wrong turn? Type <code class=\"card-cmd\">/rewind</code> to roll back to a previous point in the conversation without starting over. Quick, clean, no lost work."
+  },
+  {
+    num: 19, level: "intermediate",
+    title: "Use Hooks for Notifications",
+    cmd: "/hooks",
+    desc: "Set up a notification hook via <code class=\"card-cmd\">/hooks</code> or just ask Claude to do it in natural language. Configure it to send a sound or alert when Claude finishes a session. Run 15 parallel sessions and only pay attention when you hear the notification — you'll know one needs input."
+  },
+  {
+    num: 20, level: "intermediate",
+    title: "Use Screenshots",
+    desc: "Claude can see. Feed it error messages, design inspiration, UI screenshots. Set up a self-check loop: have Claude design → screenshot → analyze → implement → repeat. By the time it hands you V1, it's already done multiple visual passes and the quality is dramatically higher."
+  },
+  {
+    num: 21, level: "intermediate",
+    title: "Use Chrome DevTools",
+    desc: "Claude can open a browser, interact with an app, click buttons, fill forms, and check functionality — not just for visual design, but for actual feature correctness. This is huge for front-end work. If there's no explicit API, Claude can navigate and act manually."
+  },
+  {
+    num: 22, level: "intermediate",
+    title: "Clone Inspiration Sites",
+    desc: "Screenshot a site you like and feed it to Claude with <em>\"make it look like this.\"</em> Claude recreates design patterns without generic AI aesthetics. You can also feed actual HTML/CSS from the site as a template, then layer in your own content and brand."
+  },
+
+  // PRO
+  {
+    num: 23, level: "pro",
+    title: "Run Parallel Sessions with Git Worktrees",
+    cmd: "claude --worktree",
+    desc: "Two sessions in the same folder can overwrite each other. Worktrees solve this. Run <code class=\"card-cmd\">claude --worktree feature-name</code> and Claude creates an isolated workspace on its own branch. Open another terminal, do the same with a different feature name, and both run in parallel. Merge them back like any Git branch — no conflicts, no stepped-on files."
+  },
+  {
+    num: 24, level: "pro",
+    title: "Use API Endpoints Instead of MCP Servers",
+    desc: "MCP servers load their entire tool definitions into the context window. If you only need one specific action — say, reading one Notion database — hardcode that API endpoint directly instead. You save a significant number of tokens that would otherwise go to tool definitions you'll never use."
+  },
+  {
+    num: 25, level: "pro",
+    title: "Use /loop for Recurring Tasks",
+    cmd: "/loop",
+    desc: "Type <code class=\"card-cmd\">/loop</code> with a natural language instruction like <em>\"every 5 minutes, check the deployment status.\"</em> Claude reruns that prompt on schedule within the session — monitoring PRs, checking error logs, polling builds — and only interrupts you when something needs attention. Loops persist for up to 3 days."
+  },
+  {
+    num: 26, level: "pro",
+    title: "Host on a VPS for Always-On Sessions",
+    desc: "Run Claude Code on a remote server so it stays active even when your laptop is closed. SSH in whenever you need to interact. You can also control it via Telegram. Ideal for long-running tasks where you don't want to babysit a local terminal."
+  },
+  {
+    num: 27, level: "pro",
+    title: "Remote Control from Your Phone",
+    desc: "Claude Code lets you control a local session from your phone or any browser. Start a heavy task at your desk, walk away, and keep steering from your pocket. Your code stays on your local machine — only the control interface is remote."
+  },
+  {
+    num: 28, level: "pro",
+    title: "No-SQL Data Analytics via CLI",
+    desc: "Connect CLI tools like BigQuery's <code class=\"card-cmd\">bq</code> to Claude Code. Ask questions in plain English — <em>\"What were our top 10 revenue sources last quarter?\"</em> — and Claude translates it into the right query, runs it, and returns the answer. Works with any CLI-based data tool."
+  },
+  {
+    num: 29, level: "pro",
+    title: "Ultra Think for Hard Problems",
+    desc: "When stuck or tackling architecture decisions, complex debugging, or big refactors, type <em>\"ultra think\"</em> in your prompt. Claude allocates its maximum thinking budget (~32,000 tokens) before responding. Don't use it for simple fixes — save it for decisions that affect the whole system."
+  },
+  {
+    num: 30, level: "pro",
+    title: "Edit Permissions for Safe Autonomy",
+    desc: "Instead of <code class=\"card-cmd\">--dangerously-skip-permissions</code>, configure explicit allow/deny lists. Allow the commands you know are safe; deny anything destructive like deletes and removes. The deny list always takes priority. You get the same speed as unrestricted mode without the risk."
+  },
+  {
+    num: 31, level: "pro",
+    title: "Use Agent Teams",
+    desc: "Unlike sub-agents (which run in isolation), agent teams can communicate with each other. They share a task list, assign each other work, and you can talk directly to individual agents rather than only through the main one. More expensive and slower, but gives far more cohesive output for large projects."
+  },
+  {
+    num: 32, level: "pro",
+    title: "Context7 MCP for Live Documentation",
+    cmd: "context7",
+    desc: "Install the Context7 MCP server to give Claude access to up-to-date, version-specific documentation for thousands of libraries (Next.js, React, MongoDB, etc.). Claude's training data has a cutoff — Context7 injects current docs before writing code, eliminating suggestions for deprecated or renamed APIs. One install, permanent improvement."
+  }
+];
+
+const STORAGE_KEY = "claude32-done";
+
+function loadDone() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); }
+  catch { return new Set(); }
+}
+
+function saveDone(set) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+}
+
+let done = loadDone();
+let currentLevel = "all";
+let searchQuery = "";
+
+function updateProgress() {
+  const total = hacks.length;
+  const count = done.size;
+  const pct = Math.round((count / total) * 100);
+  document.getElementById("progress-label").textContent = `${count} / ${total} completed`;
+  document.getElementById("progress-pct").textContent = `${pct}%`;
+  document.getElementById("progress-fill").style.width = pct + "%";
+}
+
+function renderCard(hack) {
+  const isDone = done.has(hack.num);
+  const lvl = hack.level[0]; // b, i, p
+  const card = document.createElement("div");
+  card.className = `card level-${lvl}${isDone ? " done" : ""}`;
+  card.dataset.num = hack.num;
+
+  let descHtml = hack.desc;
+  if (hack.cmd) {
+    descHtml = `<code class="card-cmd">${hack.cmd}</code><br><br>` + descHtml;
+  }
+
+  card.innerHTML = `
+    <div class="card-top">
+      <span class="hack-num ${lvl}">#${hack.num}</span>
+      <button class="check-btn" title="Mark complete">${isDone ? "✓" : ""}</button>
+    </div>
+    <div class="card-title">${hack.title}</div>
+    <div class="card-desc">${hack.desc}</div>
+    <span class="expand-icon">▾</span>
+  `;
+
+  card.addEventListener("click", (e) => {
+    if (e.target.classList.contains("check-btn")) {
+      e.stopPropagation();
+      if (done.has(hack.num)) done.delete(hack.num);
+      else done.add(hack.num);
+      saveDone(done);
+      card.classList.toggle("done");
+      const btn = card.querySelector(".check-btn");
+      btn.textContent = done.has(hack.num) ? "✓" : "";
+      updateProgress();
+      return;
+    }
+    card.classList.toggle("expanded");
+  });
+
+  return card;
+}
+
+function applyFilters() {
+  const q = searchQuery.toLowerCase();
+  const grids = { beginner: document.getElementById("grid-beginner"), intermediate: document.getElementById("grid-intermediate"), pro: document.getElementById("grid-pro") };
+  const sections = { beginner: document.getElementById("section-beginner"), intermediate: document.getElementById("section-intermediate"), pro: document.getElementById("section-pro") };
+
+  Object.values(grids).forEach(g => g.innerHTML = "");
+
+  let anyVisible = false;
+
+  hacks.forEach(hack => {
+    const levelMatch = currentLevel === "all" || hack.level === currentLevel;
+    const textMatch = !q || hack.title.toLowerCase().includes(q) || hack.desc.toLowerCase().includes(q) || (hack.cmd && hack.cmd.toLowerCase().includes(q));
+    if (!levelMatch || !textMatch) return;
+    anyVisible = true;
+    grids[hack.level].appendChild(renderCard(hack));
+  });
+
+  ["beginner", "intermediate", "pro"].forEach(lvl => {
+    const show = (currentLevel === "all" || currentLevel === lvl) && grids[lvl].children.length > 0;
+    sections[lvl].style.display = show ? "" : "none";
+  });
+
+  document.getElementById("empty").style.display = anyVisible ? "none" : "block";
+  updateProgress();
+}
+
+// Tabs
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentLevel = btn.dataset.level;
+    document.querySelectorAll(".tab").forEach(t => {
+      t.className = "tab";
+    });
+    const map = { all: "active-all", beginner: "active-b", intermediate: "active-i", pro: "active-p" };
+    btn.classList.add(map[currentLevel]);
+    applyFilters();
+  });
+});
+
+// Search
+document.getElementById("search").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  applyFilters();
+});
+
+applyFilters();
+</script>
+</body>
+</html>
